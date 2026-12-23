@@ -10,11 +10,20 @@ function GameManager(size, InputManager, Actuator, StorageManager) {
   this.inputManager.on("restart", this.restart.bind(this));
   this.inputManager.on("keepPlaying", this.keepPlaying.bind(this));
 
+  // Pengembangan Beni: riwayat urungkan, statistik, kait suara/getar
+  this.history = [];
+  this.moves = 0;
+  this.startTime = Date.now();
+  window.gameManager = this;
+
   this.setup();
 }
 
 // Restart the game
 GameManager.prototype.restart = function () {
+  this.history = [];
+  this.moves = 0;
+  this.startTime = Date.now();
   this.storageManager.clearGameState();
   this.actuator.continueGame(); // Clear the game won/lost message
   this.setup();
@@ -43,6 +52,8 @@ GameManager.prototype.setup = function () {
     this.over        = previousState.over;
     this.won         = previousState.won;
     this.keepPlaying = previousState.keepPlaying;
+    this.moves = previousState.moves || 0;
+    this.startTime = previousState.startTime || Date.now();
   } else {
     this.grid        = new Grid(this.size);
     this.score       = 0;
@@ -105,7 +116,9 @@ GameManager.prototype.serialize = function () {
     score:       this.score,
     over:        this.over,
     won:         this.won,
-    keepPlaying: this.keepPlaying
+    keepPlaying: this.keepPlaying,
+    moves:       this.moves,
+    startTime:   this.startTime
   };
 };
 
@@ -134,6 +147,9 @@ GameManager.prototype.move = function (direction) {
   if (this.isGameTerminated()) return; // Don't do anything if the game's over
 
   var cell, tile;
+  var snapshot = this.serialize();
+  var scoreBefore = this.score;
+  var maxMerged = 0;
 
   var vector     = this.getVector(direction);
   var traversals = this.buildTraversals(vector);
@@ -165,6 +181,7 @@ GameManager.prototype.move = function (direction) {
 
           // Update the score
           self.score += merged.value;
+          if (merged.value > maxMerged) maxMerged = merged.value;
 
           // The mighty 2048 tile
           if (merged.value === 2048) self.won = true;
@@ -180,6 +197,9 @@ GameManager.prototype.move = function (direction) {
   });
 
   if (moved) {
+    this.history.push(snapshot);
+    if (this.history.length > 100) this.history.shift();
+    this.moves++;
     this.addRandomTile();
 
     if (!this.movesAvailable()) {
@@ -187,7 +207,33 @@ GameManager.prototype.move = function (direction) {
     }
 
     this.actuate();
+    if (window.Beni2048 && window.Beni2048.onMove) {
+      window.Beni2048.onMove({ gain: this.score - scoreBefore, maxMerged: maxMerged });
+    }
   }
+};
+
+// Urungkan satu langkah terakhir (pengembangan Beni)
+GameManager.prototype.undo = function () {
+  var prev = this.history.pop();
+  if (!prev) return false;
+  this.grid = new Grid(prev.grid.size, prev.grid.cells);
+  this.score = prev.score;
+  this.over = prev.over;
+  this.won = prev.won;
+  this.keepPlaying = prev.keepPlaying;
+  this.moves = prev.moves || 0;
+  this.actuator.continueGame();
+  this.actuate();
+  return true;
+};
+
+GameManager.prototype.maxTile = function () {
+  var max = 0;
+  this.grid.eachCell(function (x, y, tile) {
+    if (tile && tile.value > max) max = tile.value;
+  });
+  return max;
 };
 
 // Get the vector representing the chosen direction

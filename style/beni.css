@@ -1,0 +1,116 @@
+/* 2048 Versi Beni — pengembangan Bahasa Indonesia, mobile, tema, mode gelap */
+:root {
+  --board: min(94vw, 500px);
+  --gap: clamp(8px, 2.6vw, 15px);
+  --cell: calc((var(--board) - var(--gap) * 5) / 4);
+}
+* { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
+body { margin: 18px 0 40px; transition: background .25s, color .25s; }
+.container { width: var(--board); max-width: 94vw; margin: 0 auto; }
+h1.title { font-size: clamp(52px, 16vw, 80px); line-height: 1; }
+.score-container:after { content: "Skor"; }
+.best-container:after { content: "Terbaik"; }
+.score-container, .best-container { min-width: 76px; padding: 15px 16px; }
+.above-game { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.game-intro { margin: 0; }
+.restart-button { white-space: nowrap; }
+.beni-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 10px; }
+.beni-toolbar button, .beni-theme-label {
+  min-height: 44px; border: 0; border-radius: 8px; padding: 10px 13px;
+  background: #8f7a66; color: #f9f6f2; font: inherit; font-size: 15px; font-weight: bold;
+  cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+}
+.beni-toolbar button.off { opacity: .55; }
+.beni-toolbar select { font: inherit; font-size: 15px; border: 0; border-radius: 6px; padding: 4px; }
+.beni-stats {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 12px;
+  font-size: 15px;
+}
+.game-container {
+  width: var(--board); height: var(--board); padding: var(--gap);
+  margin-top: 0; border-radius: 10px;
+}
+.grid-container, .tile-container { position: absolute; top: var(--gap); left: var(--gap); }
+.grid-row { margin-bottom: var(--gap); height: var(--cell); }
+.grid-row:last-child { margin-bottom: 0; }
+.grid-cell { width: var(--cell); height: var(--cell); margin-right: var(--gap); border-radius: 6px; }
+.grid-cell:last-child { margin-right: 0; }
+.tile, .tile .tile-inner { width: var(--cell); height: var(--cell); line-height: var(--cell); }
+.tile .tile-inner { border-radius: 6px; font-size: calc(var(--cell) * .52); }
+.tile.tile-128 .tile-inner, .tile.tile-256 .tile-inner, .tile.tile-512 .tile-inner { font-size: calc(var(--cell) * .45); }
+.tile.tile-1024 .tile-inner, .tile.tile-2048 .tile-inner { font-size: calc(var(--cell) * .36); }
+.tile.tile-super .tile-inner { font-size: calc(var(--cell) * .3); }
+.tile.tile-position-1-1 { transform: translate(calc((var(--cell) + var(--gap)) * 0), calc((var(--cell) + var(--gap)) * 0)); }
+.tile.tile-position-1-2 { transform: translate(calc((var(--cell) + var(--gap)) * 0), calc((var(--cell) + var(--gap)) * 1)); }
+.tile.tile-position-1-3 { transform: translate(calc((var(--cell) + var(--gap)) * 0), calc((var(--cell) + var(--gap)) * 2)); }
+.tile.tile-position-1-4 { transform: translate(calc((var(--cell) + var(--gap)) * 0), calc((var(--cell) + var(--gap)) * 3)); }
+.tile.tile-position-2-1 { transform: translate(calc((var(--cell) + var(--gap)) * 1), calc((var(--cell) + var(--gap)) * 0)); }
+.tile.tile-position-2-2 { transform: translate(calc((var(--cell) + var(--gap)) * 1), calc((var(--cell) + var(--gap)) * 1)); }
+.tile.tile-position-2-3 { transform: translate(calc((var(--cell) + var(--gap)) * 1), calc((var(--cell) + var(--gap)) * 2)); }
+.tile.tile-position-2-4 { transform: translate(calc((var(--cell) + var(--gap)) * 1), calc((var(--cell) + var(--gap)) * 3)); }
+.tile.tile-position-3-1 { transform: translate(calc((var(--cell) + var(--gap)) * 2), calc((var(--cell) + var(--gap)) * 0)); }
+.tile.tile-position-3-2 { transform: translate(calc((var(--cell) + var(--gap)) * 2), calc((var(--cell) + var(--gap)) * 1)); }
+.tile.tile-position-3-3 { transform: translate(calc((var(--cell) + var(--gap)) * 2), calc((var(--cell) + var(--gap)) * 2)); }
+.tile.tile-position-3-4 { transform: translate(calc((var(--cell) + var(--gap)) * 2), calc((var(--cell) + var(--gap)) * 3)); }
+.tile.tile-position-4-1 { transform: translate(calc((var(--cell) + var(--gap)) * 3), calc((var(--cell) + var(--gap)) * 0)); }
+.tile.tile-position-4-2 { transform: translate(calc((var(--cell) + var(--gap)) * 3), calc((var(--cell) + var(--gap)) * 1)); }
+.tile.tile-position-4-3 { transform: translate(calc((var(--cell) + var(--gap)) * 3), calc((var(--cell) + var(--gap)) * 2)); }
+.tile.tile-position-4-4 { transform: translate(calc((var(--cell) + var(--gap)) * 3), calc((var(--cell) + var(--gap)) * 3)); }
+.game-container .game-message p { font-size: clamp(38px, 12vw, 60px); margin-top: calc(var(--board) * .36); height: auto; line-height: 1.1; }
+.game-container .game-message .lower { margin-top: 24px; }
+.game-container .game-message a { min-height: 48px; line-height: 48px; border-radius: 8px; }
+.score-container .score-addition { color: #e67e22; font-size: 28px; }
+.beni-dpad {
+  display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px);
+  gap: 8px; justify-content: center; margin: 18px auto 6px;
+}
+.beni-dpad button {
+  border: 0; border-radius: 12px; background: #bbada0; color: #fff;
+  font-size: 24px; cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 3px 0 rgba(0,0,0,.18);
+}
+.beni-dpad button:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.18); }
+@media (prefers-reduced-motion: reduce) {
+  .tile { transition: none !important; }
+  .tile-new .tile-inner, .tile-merged .tile-inner { animation: none !important; }
+}
+/* Mode gelap */
+body.beni-dark { background: #1d1b18; color: #e8ded2; }
+body.beni-dark a { color: #f0c987; }
+body.beni-dark hr { border-color: #453d35; }
+body.beni-dark .game-container { background: #3a332c; }
+body.beni-dark .grid-cell { background: rgba(238,228,218,.14); }
+body.beni-dark .score-container, body.beni-dark .best-container { background: #4a4036; }
+body.beni-dark .beni-dpad button { background: #4a4036; }
+body.beni-dark .game-container .game-message { background: rgba(29,27,24,.72); color: #f9f6f2; }
+/* Tema Neon */
+body[data-theme="neon"] .game-container { background: #141428; }
+body[data-theme="neon"] .grid-cell { background: rgba(255,255,255,.08); }
+body[data-theme="neon"] .tile-2 .tile-inner { background:#223; color:#7df9ff; box-shadow:0 0 12px #7df9ff66; }
+body[data-theme="neon"] .tile-4 .tile-inner { background:#232348; color:#b388ff; box-shadow:0 0 12px #b388ff66; }
+body[data-theme="neon"] .tile-8 .tile-inner { background:#0d3b66; color:#4cc9f0; box-shadow:0 0 14px #4cc9f088; }
+body[data-theme="neon"] .tile-16 .tile-inner { background:#073b4c; color:#06d6a0; box-shadow:0 0 14px #06d6a088; }
+body[data-theme="neon"] .tile-32 .tile-inner { background:#3a0ca3; color:#f72585; box-shadow:0 0 16px #f7258588; }
+body[data-theme="neon"] .tile-64 .tile-inner { background:#7209b7; color:#ffd60a; box-shadow:0 0 16px #ffd60a88; }
+body[data-theme="neon"] .tile-128 .tile-inner { background:#9d0208; color:#ffba08; box-shadow:0 0 18px #ffba08aa; }
+body[data-theme="neon"] .tile-256 .tile-inner { background:#dc2f02; color:#fff; box-shadow:0 0 18px #dc2f02aa; }
+body[data-theme="neon"] .tile-512 .tile-inner { background:#e85d04; color:#fff; box-shadow:0 0 20px #e85d04aa; }
+body[data-theme="neon"] .tile-1024 .tile-inner { background:#f48c06; color:#141428; box-shadow:0 0 22px #f48c06cc; }
+body[data-theme="neon"] .tile-2048 .tile-inner { background:#ffea00; color:#141428; box-shadow:0 0 28px #ffea00; }
+body[data-theme="neon"] .tile-super .tile-inner { background:#ff006e; color:#fff; box-shadow:0 0 28px #ff006e; }
+/* Tema Permen */
+body[data-theme="permen"] .game-container { background: #f7c8d8; }
+body[data-theme="permen"] .grid-cell { background: rgba(255,255,255,.45); }
+body[data-theme="permen"] .tile-2 .tile-inner { background:#fff0f6; color:#c2255c; }
+body[data-theme="permen"] .tile-4 .tile-inner { background:#ffd6e8; color:#a4133c; }
+body[data-theme="permen"] .tile-8 .tile-inner { background:#ffb3c6; color:#800f2f; }
+body[data-theme="permen"] .tile-16 .tile-inner { background:#ff8fab; color:#fff; }
+body[data-theme="permen"] .tile-32 .tile-inner { background:#fb6f92; color:#fff; }
+body[data-theme="permen"] .tile-64 .tile-inner { background:#e75480; color:#fff; }
+body[data-theme="permen"] .tile-128 .tile-inner { background:#c77dff; color:#fff; }
+body[data-theme="permen"] .tile-256 .tile-inner { background:#9d4edd; color:#fff; }
+body[data-theme="permen"] .tile-512 .tile-inner { background:#7b2cbf; color:#fff; }
+body[data-theme="permen"] .tile-1024 .tile-inner { background:#5a189a; color:#ffe5ec; }
+body[data-theme="permen"] .tile-2048 .tile-inner { background:#ff0a54; color:#fff; box-shadow:0 0 24px #ff0a5488; }
+body[data-theme="permen"] .tile-super .tile-inner { background:#3c096c; color:#ffccd5; }
